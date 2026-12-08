@@ -1,0 +1,38 @@
+version: '3'
+services:
+  postgres:
+    image: postgres:16-alpine
+    ports:
+      - "5434:5432"
+    environment:
+      POSTGRES_DB: caliper
+      POSTGRES_USER: caliper
+      POSTGRES_PASSWORD: caliper
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    ports:
+      - "8082:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/caliper
+      SPRING_DATASOURCE_USERNAME: caliper
+      SPRING_DATASOURCE_PASSWORD: caliper
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3002:8080"
+    depends_on:
+      backend:
+        condition: service_healthy

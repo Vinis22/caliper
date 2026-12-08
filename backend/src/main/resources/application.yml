@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: caliper
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5434/caliper}
+    username: ${SPRING_DATASOURCE_USERNAME:caliper}
+    password: ${SPRING_DATASOURCE_PASSWORD:caliper}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
